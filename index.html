@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="ro">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INDOMEX Asistent Aprovizionare — Documentație Business Logic</title>
+    <meta name="description"
+        content="Documentație completă a fluxului de business al Asistentului de Aprovizionare INDOMEX, de la Dashboard până la Order Builder.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0D9488;
+            --primary-dark: #0F766E;
+            --primary-light: #CCFBF1;
+            --surface: #FFFFFF;
+            --bg: #F8FAFC;
+            --text: #0F172A;
+            --text-secondary: #475569;
+            --border: #E2E8F0;
+            --critical: #DC2626;
+            --urgent: #EA580C;
+            --attention: #D97706;
+            --ok: #16A34A;
+            --overstock: #2563EB;
+            --radius: 16px;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        ::selection {
+            background: var(--primary-light);
+        }
+
+        /* Layout */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        section {
+            margin-bottom: 80px;
+        }
+
+        /* Hero */
+        .hero {
+            background: linear-gradient(135deg, #0F172A 0%, #1E293B 50%, #0F766E 100%);
+            color: white;
+            padding: 80px 0 60px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(13, 148, 136, 0.2) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .hero .container {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            background: rgba(13, 148, 136, 0.3);
+            border: 1px solid rgba(13, 148, 136, 0.5);
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            margin-bottom: 24px;
+            color: #5EEAD4;
+        }
+
+        .hero h1 {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 800;
+            line-height: 1.15;
+            margin-bottom: 20px;
+            letter-spacing: -0.02em;
+        }
+
+        .hero h1 span {
+            color: #5EEAD4;
+        }
+
+        .hero p {
+            font-size: clamp(1rem, 2vw, 1.25rem);
+            color: #94A3B8;
+            max-width: 600px;
+            font-weight: 300;
+        }
+
+        /* Section headers */
+        .step-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .step-number {
+            flex-shrink: 0;
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.25rem;
+            box-shadow: 0 4px 12px rgba(13, 148, 136, 0.3);
+        }
+
+        .step-header h2 {
+            font-size: clamp(1.25rem, 3vw, 1.75rem);
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        /* Content blocks */
+        .content-block {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+
+        @media (max-width: 768px) {
+            .content-block {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .content-block.reverse .text-content {
+            order: 2;
+        }
+
+        .content-block.reverse .screenshot-frame {
+            order: 1;
+        }
+
+        @media (max-width: 768px) {
+            .content-block.reverse .text-content {
+                order: 1;
+            }
+
+            .content-block.reverse .screenshot-frame {
+                order: 2;
+            }
+        }
+
+        .text-content p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 16px;
+        }
+
+        /* Feature list */
+        .feature-list {
+            list-style: none;
+            padding: 0;
+            margin: 16px 0;
+        }
+
+        .feature-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            font-size: 0.9rem;
+        }
+
+        .feature-list li:last-child {
+            border-bottom: none;
+        }
+
+        .feature-icon {
+            flex-shrink: 0;
+            width: 24px;
+            height: 24px;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        /* Screenshot frames */
+        .screenshot-frame {
+            background: var(--surface);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .screenshot-frame:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .frame-bar {
+            padding: 10px 16px;
+            background: #F1F5F9;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .frame-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .frame-dot.red {
+            background: #FCA5A5;
+        }
+
+        .frame-dot.yellow {
+            background: #FCD34D;
+        }
+
+        .frame-dot.green {
+            background: #86EFAC;
+        }
+
+        .frame-title {
+            font-size: 0.7rem;
+            color: #94A3B8;
+            margin-left: 8px;
+            font-weight: 500;
+        }
+
+        .screenshot-frame img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* Full width screenshot */
+        .screenshot-full {
+            background: var(--surface);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            margin-top: 24px;
+        }
+
+        .screenshot-full img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* Info cards */
+        .info-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin: 24px 0;
+        }
+
+        .info-card {
+            padding: 20px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            transition: box-shadow 0.2s ease;
+        }
+
+        .info-card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .info-card h4 {
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .info-card p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* Segment badges */
+        .segment-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .badge-critical {
+            background: #FEE2E2;
+            color: #DC2626;
+        }
+
+        .badge-urgent {
+            background: #FFEDD5;
+            color: #EA580C;
+        }
+
+        .badge-attention {
+            background: #FEF3C7;
+            color: #D97706;
+        }
+
+        .badge-ok {
+            background: #DCFCE7;
+            color: #16A34A;
+        }
+
+        .badge-overstock {
+            background: #DBEAFE;
+            color: #2563EB;
+        }
+
+        /* Formula block */
+        .formula-block {
+            background: #0F172A;
+            color: #E2E8F0;
+            border-radius: 12px;
+            padding: 24px;
+            margin: 20px 0;
+            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            font-size: 0.85rem;
+            line-height: 1.8;
+            overflow-x: auto;
+        }
+
+        .formula-block .comment {
+            color: #64748B;
+        }
+
+        .formula-block .highlight {
+            color: #5EEAD4;
+            font-weight: 600;
+        }
+
+        .formula-block .value {
+            color: #FCD34D;
+        }
+
+        /* Divider */
+        .divider {
+            height: 1px;
+            background: linear-gradient(to right, transparent, var(--border), transparent);
+            margin: 60px 0;
+        }
+
+        /* Big feature section */
+        .big-feature {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 48px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        @media (max-width: 768px) {
+            .big-feature {
+                padding: 24px;
+            }
+        }
+
+        /* Footer */
+        footer {
+            background: #0F172A;
+            color: #64748B;
+            padding: 40px 0;
+            text-align: center;
+            font-size: 0.85rem;
+        }
+
+        footer .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #5EEAD4;
+            font-weight: 500;
+        }
+
+        footer .pulse {
+            width: 8px;
+            height: 8px;
+            background: #5EEAD4;
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.4;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .screenshot-frame:hover {
+                transform: none;
+            }
+
+            @keyframes pulse {
+
+                0%,
+                100% {
+                    opacity: 1;
+                }
+            }
+        }
+
+        /* Callout */
+        .callout {
+            background: linear-gradient(135deg, #F0FDFA 0%, #ECFEFF 100%);
+            border: 1px solid #99F6E4;
+            border-left: 4px solid var(--primary);
+            border-radius: 0 12px 12px 0;
+            padding: 20px 24px;
+            margin: 20px 0;
+            font-size: 0.9rem;
+        }
+
+        .callout strong {
+            color: var(--primary-dark);
+        }
+
+        /* Table */
+        .segments-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+            font-size: 0.85rem;
+        }
+
+        .segments-table th {
+            text-align: left;
+            padding: 10px 14px;
+            background: #F8FAFC;
+            border-bottom: 2px solid var(--border);
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            letter-spacing: 0.05em;
+        }
+
+        .segments-table td {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* Two col text */
+        .two-col-text {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+        }
+
+
+        @media (max-width: 768px) {
+            .two-col-text {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Lightbox CSS */
+        .lightbox {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+            cursor: zoom-out;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .lightbox.active {
+            display: flex;
+            opacity: 1;
+        }
+        .lightbox img {
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            cursor: default;
+        }
+        .cursor-zoom {
+            cursor: zoom-in;
+            transition: transform 0.2s ease;
+        }
+        .cursor-zoom:hover {
+            transform: scale(1.02);
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <!-- ═══════════════════════════════════════ HERO ═══════════════════════════════════════ -->
+    <header class="hero">
+        <div class="container">
+            <div class="hero-badge">Documentație Business Logic — Stakeholders</div>
+            <h1>Asistent de<br><span>Aprovizionare</span></h1>
+            <p>Ghid vizual complet al fluxului de lucru — de la analiza stocurilor și calendare de comparație, până la
+                calculul necesarului și generarea comenzilor.</p>
+        </div>
+    </header>
+
+    <main class="container" style="padding-top: 60px;">
+
+        <!-- ═══════════════════════════════════════ STEP 1 ═══════════════════════════════════════ -->
+        <section>
+            <div class="step-header">
+                <div class="step-number">1</div>
+                <h2>Dashboard-ul Principal — Vedere de Ansamblu</h2>
+            </div>
+
+            <div class="content-block">
+                <div class="text-content">
+                    <p>La deschiderea aplicației, utilizatorul vede imediat <strong>starea de sănătate a
+                            stocurilor</strong>, segmentată în 5 categorii codificate prin culori. Fiecare categorie
+                        afișează:</p>
+                    <ul class="feature-list">
+                        <li>
+                            <div class="feature-icon">📊</div>
+                            <div><strong>Numărul de articole</strong> din acel segment (ex: 842 de produse Critical)
+                            </div>
+                        </li>
+                        <li>
+                            <div class="feature-icon">💰</div>
+                            <div><strong>Valoarea totală</strong> a stocului din segment (în mii RON) pentru impact
+                                financiar</div>
+                        </li>
+                        <li>
+                            <div class="feature-icon">🎯</div>
+                            <div><strong>Buton de navigare</strong> — clic pe „Select" deschide tabela detaliată a
+                                segmentului</div>
+                        </li>
+                    </ul>
+                    <p>Al 6-lea card este <strong>Order Builder v2</strong> — punctul de generare a comenzilor.</p>
+
+                    <table class="segments-table">
+                        <thead>
+                            <tr>
+                                <th>Segment</th>
+                                <th>Semnificație</th>
+                                <th>Acțiune</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="segment-badge badge-critical">CRITICAL</span></td>
+                                <td>Stoc sub Lead Time → stockout iminent</td>
+                                <td>Comandă EXPRESS</td>
+                            </tr>
+                            <tr>
+                                <td><span class="segment-badge badge-urgent">URGENT</span></td>
+                                <td>Stoc sub Lead Time + Safety Stock</td>
+                                <td>Comandă ACUM</td>
+                            </tr>
+                            <tr>
+                                <td><span class="segment-badge badge-attention">ATTENTION</span></td>
+                                <td>~2 săptămâni până la nevoie de comandă</td>
+                                <td>Planifică comanda</td>
+                            </tr>
+                            <tr>
+                                <td><span class="segment-badge badge-ok">OK</span></td>
+                                <td>Stoc suficient, sănătos</td>
+                                <td>Monitorizare</td>
+                            </tr>
+                            <tr>
+                                <td><span class="segment-badge badge-overstock">OVERSTOCK</span></td>
+                                <td>Peste 90 zile acoperire, capital blocat</td>
+                                <td>Promoție / reducere comenzi</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="screenshot-frame">
+                    <div class="frame-bar">
+                        <div class="frame-dot red"></div>
+                        <div class="frame-dot yellow"></div>
+                        <div class="frame-dot green"></div>
+                        <span class="frame-title">Dashboard — KPI Cards cu Segmentele de Stoc</span>
+                    </div>
+                    <img src="assets/screenshot_01_dashboard_1772452474963.png" alt="Dashboard Principal cu KPI Cards"
+                        loading="lazy">
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════════════════════════════════════ STEP 2 ═══════════════════════════════════════ -->
+        <section>
+            <div class="step-header">
+                <div class="step-number">2</div>
+                <h2>Calendare Duale — Comparație Intervale de Vânzări</h2>
+            </div>
+
+            <div class="content-block reverse">
+                <div class="text-content">
+                    <p>Chiar sub header, există un <strong>toolbar cu două calendare</strong> care permite compararea
+                        vânzărilor pe orice două intervale de timp:</p>
+                    <ul class="feature-list">
+                        <li>
+                            <div class="feature-icon">📅</div>
+                            <div><strong>V.Int1 (Interval curent)</strong> — de exemplu ultimele 30 de zile. Selectabil
+                                via calendar.</div>
+                        </li>
+                        <li>
+                            <div class="feature-icon">📅</div>
+                            <div><strong>V.Int2 (Referință)</strong> — de exemplu aceeași perioadă anul trecut, pentru
+                                comparație Year-over-Year.</div>
+                        </li>
+                        <li>
+                            <div class="feature-icon">⚡</div>
+                            <div><strong>Preseturi rapide</strong> — „Luna curentă vs An trecut", „Ultimele 7 zile",
+                                „Ultimele 90 zile" pentru selecție instant.</div>
+                        </li>
+                    </ul>
+
+                    <div class="callout">
+                        <strong>De ce contează:</strong> Coloanele <code>V.Int1</code> și <code>V.Int2</code> apar
+                        ulterior în tabelul de produse, permițând compararea cantităților vândute în cele două intervale
+                        alese — esențial pentru a înțelege sezonalitatea și trendurile.
+                    </div>
+                </div>
+                <div class="screenshot-frame">
+                    <div class="frame-bar">
+                        <div class="frame-dot red"></div>
+                        <div class="frame-dot yellow"></div>
+                        <div class="frame-dot green"></div>
+                        <span class="frame-title">Toolbar Calendar Dual — V.Int1 vs V.Int2</span>
+                    </div>
+                    <img src="assets/screenshot_02_calendar_1772452500497.png" alt="Calendar Dual Toolbar"
+                        loading="lazy">
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════════════════════════════════════ STEP 3 ═══════════════════════════════════════ -->
+        <section>
+            <div class="step-header">
+                <div class="step-number">3</div>
+                <h2>Configurare Parametri — Lead Time, Safety Stock, MOQ</h2>
+            </div>
+
+            <div class="content-block reverse">
+                <div class="text-content">
+                    <p>Panoul de <strong>Settings</strong> (accesibil din butonul din dreapta sus) permite configurarea
+                        parametrilor de calcul care stau la baza întregii logici de aprovizionare:</p>
+
+                    <div class="info-cards">
+                        <div class="info-card">
+                            <h4>⏱️ Lead Time</h4>
+                            <p>Numărul de zile de la plasarea comenzii până la recepția mărfii. Ex: dacă furnizorul
+                                livrează în 30 zile → Lead Time = 30.</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>🛡️ Safety Stock</h4>
+                            <p>Buffer suplimentar (în zile de vânzări) pentru variații neprevăzute. Protejează contra
+                                stockout-ului.</p>
+                        </div>
+                        <div class="info-card">
+                            <h4>📦 MOQ</h4>
+                            <p>Minimum Order Quantity — cantitatea minimă acceptată de furnizor. Comenzile sunt
+                                rotunjite automat la multipli MOQ.</p>
+                        </div>
+                    </div>
+
+                    <div class="callout">
+                        <strong>Editabil per furnizor:</strong> Fiecare furnizor poate avea parametri diferiți.
+                        Modificarea Lead Time-ului sau Safety Stock-ului declanșează recalcularea automată a segmentelor
+                        în baza de date (butonul „Recalculează Segmente").
+                    </div>
+                </div>
+                <div class="screenshot-frame">
+                    <div class="frame-bar">
+                        <div class="frame-dot red"></div>
+                        <div class="frame-dot yellow"></div>
+                        <div class="frame-dot green"></div>
+                        <span class="frame-title">Settings Panel — Parametri Editabili</span>
+                    </div>
+                    <img src="assets/screenshot_06_settings_1772452584587.png" alt="Settings cu parametri editabili"
+                        loading="lazy">
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════════════════════════════════════ STEP 4 ═══════════════════════════════════════ -->
+        <section>
+            <div class="step-header">
+                <div class="step-number">4</div>
+                <h2>Formulele de Calcul — Logica din Spatele Segmentelor</h2>
+            </div>
+
+            <p style="color: var(--text-secondary); margin-bottom: 24px; font-size: 0.95rem;">Tab-ul
+                <strong>„Ajutor"</strong> din Settings explică complet formulele utilizate. Iată logica completă:</p>
+
+            <div class="two-col-text">
+                <div>
+                    <div class="formula-block">
+                        <span class="comment">// Vânzări medii zilnice</span><br>
+                        <span class="highlight">avg_daily_sales</span> = <span class="value">Vânzări 4 luni</span> / 120
+                        zile<br><br>
+                        <span class="comment">// Zile de acoperire (Days Coverage)</span><br>
+                        <span class="highlight">days_coverage</span> = (<span class="value">Stoc</span> + <span
+                            class="value">Tranzit</span>) / avg_daily_sales<br><br>
+                        <span class="comment">// Punct de reaprovizionare</span><br>
+                        <span class="highlight">reorder_point</span> = <span class="value">Lead Time</span> + <span
+                            class="value">Safety Stock</span>
+                    </div>
+                </div>
+                <div>
+                    <div class="formula-block">
+                        <span class="comment">// Cantitate necesară sugerată</span><br>
+                        <span class="highlight">NECESAR</span> = avg_daily_sales × (<br>
+                        &nbsp;&nbsp;<span class="value">Lead Time</span> + <span class="value">Safety Stock</span> +
+                        <span class="value">60 zile buffer</span><br>
+                        ) − <span class="value">Stoc Total</span><br><br>
+                        <span class="comment">// Rotunjire la MOQ</span><br>
+                        <span class="highlight">qty_final</span> = ceil(<span class="highlight">NECESAR</span> / <span
+                            class="value">MOQ</span>) × <span class="value">MOQ</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="screenshot-full">
+                <div class="frame-bar">
+                    <div class="frame-dot red"></div>
+                    <div class="frame-dot yellow"></div>
+                    <div class="frame-dot green"></div>
+                    <span class="frame-title">Tab Ajutor — Documentația Formulelor și Segmentelor</span>
+                </div>
+                <img src="assets/screenshot_07_formulas_1772452602450.png" alt="Formule și Segmente" loading="lazy">
+            </div>
+        </section>
+
+        <div class="divider"></div>
+
+        <!-- ═══════════════════════════════════════ STEP 5 ═══════════════════════════════════════ -->
+        <section>
+            <div class="step-header">
+                <div class="step-number">5</div>
+                <h2>Tabelul de Produse — Analiza Detaliată per Segment</h2>
+            </div>
+
+            <div class="content-block">
+                <div class="text-content">
+                    <p>După ce selectezi un segment (ex: Critical), se afișează <strong>tabelul interactiv</strong> cu
+                        toate produsele din acel segment. Coloanele principale includ:</p>
+                    <ul class="feature-list">
+                        <li>
+                            <div class="feature-icon">🖼️</div>
+                            <div><strong>Imagine + Produs</strong> — codul articolului și denumirea, cu imagine de
+                                produs</div>
+                        </li>
+                        <li>
+                            <div class="feature-icon">💵</div>
+                            <div><strong>Cost / Preț Vânzare</strong> — costul de achiziție și prețul de vânzare cu TVA
+                            </div>
+                        </li>
+                        <li>
+                            <div class="feature-icon">📦</div>
+                            <div><strong>Stoc Idx / Stoc Mag</strong> — stocul Indomex (depozit furnizor) și stocul din
+                                magazine</div>
+                        </li>
+                        <li>
+                            <div class="feature-icon">📈</div>
+                            <div><strong>V.Oct'25 vs V.Oct'24</strong> — comparație Year-over-Year pe luni (Oct, Nov,
+                                Dec)</div>
+                        </li>
+                        <li>
+                            <div class="feature-icon">📊</div>
+                            <div><strong>Tr.Oct / Tr.Nov</strong> — trendul procentual (+12%, -5%) față de anul trecut
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                <div class="screenshot-frame">
+                    <div class="frame-bar">
+                        <div class="frame-dot red"></div>
+                        <div class="frame-dot yellow"></div>
+                        <div class="frame-dot green"></div>
+                        <span class="frame-title">Tabelul de Produse — Coloanele Primare (YoY, Stoc, Vânzări)</span>
+                    </div>
+                    <img src="assets/screenshot_04_segment_table_1772452655295.png" alt="Tabelul de produse din segment"
+                        loading="lazy">
+                </div>
+            </div>
+
+            <!-- Extended Columns -->
+            <div style="margin-top: 40px;">
+                <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 16px;">Coloane Extinse — Indicatori de
+                    Urgență și Necesarul Calculat</h3>
+
+                <div class="content-block reverse">
+                    <div class="text-content">
+                        <p>Prin scroll orizontal, apar coloanele critice de <strong>decizie de aprovizionare</strong>:
+                        </p>
+                        <ul class="feature-list">
+                            <li>
+                                <div class="feature-icon">⏳</div>
+                                <div><strong>Zile→0</strong> — câte zile mai poți vinde cu stocul actual. 🔴 = sub Lead
+                                    Time (stockout iminent), ⚠️ = urgent, ✅ = safe</div>
+                            </li>
+                            <li>
+                                <div class="feature-icon">🔢</div>
+                                <div><strong>NECESAR</strong> — cantitatea sugerată de comandat, calculată automat pe
+                                    baza formulei</div>
+                            </li>
+                            <li>
+                                <div class="feature-icon">📐</div>
+                                <div><strong>Zile Ac.</strong> — zilele de acoperire rămase (stoc / vânzări zilnice)
+                                </div>
+                            </li>
+                            <li>
+                                <div class="feature-icon">🚚</div>
+                                <div><strong>Lead</strong> — Lead Time-ul configurat pentru acel furnizor</div>
+                            </li>
+                            <li>
+                                <div class="feature-icon">📊</div>
+                                <div><strong>Marja</strong> — diferența Zile Acoperire − Lead Time. Dacă este
+                                    <strong>sub 5</strong>, apare 🔴 (alertă roșie).</div>
+                            </li>
+                            <li>
+                                <div class="feature-icon">📅</div>
+                                <div><strong>V.Int1 / V.Int2</strong> — vânzările în cele două intervale selectate din
+                                    toolbar-ul calendar</div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="screenshot-frame">
+                        <div class="frame-bar">
+                            <div class="frame-dot red"></div>
+                            <div class="frame-dot yellow"></div>
+                            <div class="frame-dot green"></div>
+                            <span class="frame-title">Coloane Extinse — NECESAR, Zile→0, Lead, Marja,
+                                V.Int1/V.Int2</span>
+                        </div>
+                        <img src="assets/screenshot_05_table_columns_1772452670516.png" alt="Coloane extinse"
+                            loading="lazy">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="divider"></div>
+
+        <!-- ═══════════════════════════════════════ STEP 6: ORDER BUILDER ═══════════════════════════════════════ -->
+        <section>
+            <div class="big-feature">
+                <div class="step-header" style="margin-bottom: 32px;">
+                    <div class="step-number" style="background: linear-gradient(135deg, #0369A1, #0284C7);">6</div>
+                    <div>
+                        <h2>Order Builder v2 — Generarea Comenzilor</h2>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 4px;">Punctul final al fluxului: transformarea analizei în comenzi concrete. <strong>Faceți click pe imagini pentru detalii.</strong></p>
+                    </div>
+                </div>
+
+                <!-- A. Simulare și Bază -->
+                <h3 style="font-size: 1rem; font-weight: 600; margin: 32px 0 16px;">A. Ecranul Inițial și Simularea Parametrilor</h3>
+                <div class="content-block">
+                    <div class="text-content">
+                        <p>Order Builder-ul permite selectarea unui <strong>furnizor</strong> și ajustarea la fața locului a parametrilor de calcul.</p>
+                        <ul class="feature-list">
+                            <li>
+                                <div class="feature-icon">🏭</div>
+                                <div><strong>Dropdown Furnizor</strong> — încarcă instant lista de subcategorii și articole specifice furnizorului selectat.</div>
+                            </li>
+                            <li>
+                                <div class="feature-icon">⚙️</div>
+                                <div><strong>Simulare Parametrii</strong> — poți suprascrie <em>Lead Time</em>, adăuga <em>Buffer de Siguranță</em>, sau un <em>Multiplicator de Sezon</em> direct înainte de a plasa comanda. Formulele sunt recalculate live.</div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="screenshot-frame">
+                        <div class="frame-bar">
+                            <div class="frame-dot red"></div><div class="frame-dot yellow"></div><div class="frame-dot green"></div>
+                            <span class="frame-title">Simulare Parametri în Order Builder</span>
+                        </div>
+                        <img src="assets/screenshot_11_ob_simulation_1772541202259.png" class="cursor-zoom" alt="Simulare Parametri" loading="lazy">
+                    </div>
+                </div>
+
+                <!-- B. Căutare Globală -->
+                <h3 style="font-size: 1rem; font-weight: 600; margin: 48px 0 16px;">B. Căutare Globală și Urgency Badges</h3>
+                <div class="content-block reverse">
+                    <div class="text-content">
+                        <p>Navigarea prin portofoliul masiv se face rapid prin categorii, sau inteligent prin căutare instantă.</p>
+                        <ul class="feature-list">
+                            <li>
+                                <div class="feature-icon">🔍</div>
+                                <div><strong>Căutare Globală</strong> — filtrează instant subclasele și produsele introducând un cod de produs sau un keyword.</div>
+                            </li>
+                            <li>
+                                <div class="feature-icon">🗂️</div>
+                                <div><strong>Subclase cu Urgency Badges</strong> — listele se grupează vizual indicând numărul de articole care necesită acțiune (ex: 🔴 indică articole cu stoc descendent sever).</div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="screenshot-frame">
+                        <div class="frame-bar">
+                            <div class="frame-dot red"></div><div class="frame-dot yellow"></div><div class="frame-dot green"></div>
+                            <span class="frame-title">Filtrare și Căutare Globală</span>
+                        </div>
+                        <img src="assets/screenshot_12_ob_search_1772541249869.png" class="cursor-zoom" alt="Cautare Globala" loading="lazy">
+                    </div>
+                </div>
+
+                <!-- C. Fullscreen și Panou Comanda -->
+                <h3 style="font-size: 1rem; font-weight: 600; margin: 48px 0 16px;">C. Modul Fullscreen și Panoul de Comandă</h3>
+                <div class="content-block">
+                    <div class="text-content">
+                        <p>Spațiul de lucru poate fi extins pentru o vizibilitate maximă asupra deciziilor.</p>
+                        <ul class="feature-list">
+                            <li>
+                                <div class="feature-icon">⛶</div>
+                                <div><strong>Modul Fullscreen</strong> — ascunde sidebar-ul și extinde tabelele pe toată lățimea ecranului, ideal pentru sesiuni lungi de aprovizionare.</div>
+                            </li>
+                            <li>
+                                <div class="feature-icon">🛒</div>
+                                <div><strong>Panoul Comandă Curentă</strong> — calculează în timp real valoarea totală, cubajul total (m³) și masa (kg) a comenzii, optimizând încărcarea containerelor.</div>
+                            </li>
+                            <li>
+                                <div class="feature-icon">📤</div>
+                                <div><strong>Export Excel</strong> — un singur click pentru a descărca fișierul de comandă structurat perfect pentru expedierea către fabrică.</div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="screenshot-frame">
+                        <div class="frame-bar">
+                            <div class="frame-dot red"></div><div class="frame-dot yellow"></div><div class="frame-dot green"></div>
+                            <span class="frame-title">Order Builder Fullscreen</span>
+                        </div>
+                        <img src="assets/screenshot_13_ob_fullscreen_1772541271399.png" class="cursor-zoom" alt="Order Builder Fullscreen" loading="lazy">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════════════════════════════════════ SUMMARY ═══════════════════════════════════════ -->
+        <section>
+            <div class="step-header">
+                <div class="step-number" style="background: linear-gradient(135deg, #059669, #10B981);">✓</div>
+                <h2>Rezumatul Fluxului Complet</h2>
+            </div>
+
+            <div class="info-cards" style="grid-template-columns: repeat(4, 1fr);">
+                <div class="info-card" style="border-top: 3px solid var(--primary);">
+                    <h4>1. Diagnosticare</h4>
+                    <p>Dashboard-ul arată instant starea stocurilor în 5 segmente. Identifici în secunde câte produse
+                        sunt critice.</p>
+                </div>
+                <div class="info-card" style="border-top: 3px solid var(--attention);">
+                    <h4>2. Analiză</h4>
+                    <p>Calendare duale + tabel YoY. Compari vânzări pe orice interval. Identifici trenduri,
+                        sezonalitate, familii dezechilibrate.</p>
+                </div>
+                <div class="info-card" style="border-top: 3px solid var(--overstock);">
+                    <h4>3. Configurare</h4>
+                    <p>Parametrii (Lead Time, Safety, MOQ) sunt editabili per furnizor. Formula este transparentă și
+                        ajustabilă.</p>
+                </div>
+                <div class="info-card" style="border-top: 3px solid var(--ok);">
+                    <h4>4. Comandă</h4>
+                    <p>Order Builder centralizează necesarul. Selectezi, ajustezi cantitățile, și exporți în Excel către
+                        furnizor.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p style="margin-bottom: 12px;">INDOMEX Asistent Aprovizionare — Documentație Business Logic</p>
+            <div class="status"><span class="pulse"></span> Generat automat — Martie 2026</div>
+        </div>
+    </footer>
+
+
+
+    <!-- Lightbox Element -->
+    <div id="lightbox" class="lightbox" title="Fă click oriunde pentru a închide">
+        <img id="lightbox-img" src="" alt="Mărit">
+    </div>
+
+    <!-- Lightbox Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const images = document.querySelectorAll('img');
+            const lightbox = document.getElementById('lightbox');
+            const lightboxImg = document.getElementById('lightbox-img');
+
+            images.forEach(img => {
+                if (img.id !== 'lightbox-img') {
+                    // Add zoom class if not already present
+                    if (!img.classList.contains('cursor-zoom')) {
+                        img.classList.add('cursor-zoom');
+                    }
+                    img.addEventListener('click', () => {
+                        lightboxImg.src = img.src;
+                        lightbox.classList.add('active');
+                        // Prevent body scrolling
+                        document.body.style.overflow = 'hidden';
+                    });
+                }
+            });
+
+            lightbox.addEventListener('click', () => {
+                lightbox.classList.remove('active');
+                // Restore body scrolling
+                document.body.style.overflow = '';
+            });
+            
+            // Allow escape key to close
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    lightbox.classList.remove('active');
+                    document.body.style.overflow = '';
+                }
+            });
+        });
+    </script>
+</body>
+
+
+</html>
