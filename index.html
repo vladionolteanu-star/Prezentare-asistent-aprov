@@ -511,7 +511,10 @@
         /* Lightbox CSS */
         .lightbox {
             position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
             background: rgba(15, 23, 42, 0.95);
             display: none;
             justify-content: center;
@@ -522,21 +525,25 @@
             opacity: 0;
             transition: opacity 0.3s ease;
         }
+
         .lightbox.active {
             display: flex;
             opacity: 1;
         }
+
         .lightbox img {
             max-width: 100%;
             max-height: 100%;
             border-radius: 8px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
             cursor: default;
         }
+
         .cursor-zoom {
             cursor: zoom-in;
             transition: transform 0.2s ease;
         }
+
         .cursor-zoom:hover {
             transform: scale(1.02);
         }
@@ -744,7 +751,8 @@
             </div>
 
             <p style="color: var(--text-secondary); margin-bottom: 24px; font-size: 0.95rem;">Tab-ul
-                <strong>„Ajutor"</strong> din Settings explică complet formulele utilizate. Iată logica completă:</p>
+                <strong>„Ajutor"</strong> din Settings explică complet formulele utilizate. Iată logica completă:
+            </p>
 
             <div class="two-col-text">
                 <div>
@@ -870,7 +878,8 @@
                             <li>
                                 <div class="feature-icon">📊</div>
                                 <div><strong>Marja</strong> — diferența Zile Acoperire − Lead Time. Dacă este
-                                    <strong>sub 5</strong>, apare 🔴 (alertă roșie).</div>
+                                    <strong>sub 5</strong>, apare 🔴 (alertă roșie).
+                                </div>
                             </li>
                             <li>
                                 <div class="feature-icon">📅</div>
@@ -903,86 +912,150 @@
                     <div class="step-number" style="background: linear-gradient(135deg, #0369A1, #0284C7);">6</div>
                     <div>
                         <h2>Order Builder v2 — Generarea Comenzilor</h2>
-                        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 4px;">Punctul final al fluxului: transformarea analizei în comenzi concrete. <strong>Faceți click pe imagini pentru detalii.</strong></p>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 4px;">Punctul final al
+                            fluxului: transformarea analizei în comenzi concrete. <strong>Faceți click pe imagini pentru
+                                detalii.</strong></p>
                     </div>
                 </div>
 
                 <!-- A. Simulare și Bază -->
-                <h3 style="font-size: 1rem; font-weight: 600; margin: 32px 0 16px;">A. Ecranul Inițial și Simularea Parametrilor</h3>
+                <h3 style="font-size: 1rem; font-weight: 600; margin: 32px 0 16px;">A. Ecranul Inițial și Simularea
+                    Parametrilor</h3>
                 <div class="content-block">
                     <div class="text-content">
-                        <p>Order Builder-ul permite selectarea unui <strong>furnizor</strong> și ajustarea la fața locului a parametrilor de calcul.</p>
+                        <p>Order Builder-ul permite selectarea unui <strong>furnizor</strong> și ajustarea la fața
+                            locului a parametrilor de calcul.</p>
                         <ul class="feature-list">
                             <li>
                                 <div class="feature-icon">🏭</div>
-                                <div><strong>Dropdown Furnizor</strong> — încarcă instant lista de subcategorii și articole specifice furnizorului selectat.</div>
+                                <div><strong>Dropdown Furnizor</strong> — încarcă instant lista de subcategorii și
+                                    articole specifice furnizorului selectat.</div>
                             </li>
                             <li>
                                 <div class="feature-icon">⚙️</div>
-                                <div><strong>Simulare Parametrii</strong> — poți suprascrie <em>Lead Time</em>, adăuga <em>Buffer de Siguranță</em>, sau un <em>Multiplicator de Sezon</em> direct înainte de a plasa comanda. Formulele sunt recalculate live.</div>
+                                <div><strong>Simulare Parametrii</strong> — poți suprascrie <em>Lead Time</em>, adăuga
+                                    <em>Buffer de Siguranță</em>, sau un <em>Multiplicator de Sezon</em> direct înainte
+                                    de a plasa comanda. Formulele sunt recalculate live.</div>
                             </li>
                         </ul>
                     </div>
                     <div class="screenshot-frame">
                         <div class="frame-bar">
-                            <div class="frame-dot red"></div><div class="frame-dot yellow"></div><div class="frame-dot green"></div>
+                            <div class="frame-dot red"></div>
+                            <div class="frame-dot yellow"></div>
+                            <div class="frame-dot green"></div>
                             <span class="frame-title">Simulare Parametri în Order Builder</span>
                         </div>
-                        <img src="assets/screenshot_11_ob_simulation_1772541202259.png" class="cursor-zoom" alt="Simulare Parametri" loading="lazy">
+                        <img src="assets/screenshot_11_ob_simulation_1772541202259.png" class="cursor-zoom"
+                            alt="Simulare Parametri" loading="lazy">
                     </div>
                 </div>
 
                 <!-- B. Căutare Globală -->
-                <h3 style="font-size: 1rem; font-weight: 600; margin: 48px 0 16px;">B. Căutare Globală și Urgency Badges</h3>
+                <h3 style="font-size: 1rem; font-weight: 600; margin: 48px 0 16px;">B. Căutare Globală și Urgency Badges
+                </h3>
                 <div class="content-block reverse">
                     <div class="text-content">
-                        <p>Navigarea prin portofoliul masiv se face rapid prin categorii, sau inteligent prin căutare instantă.</p>
+                        <p>Navigarea prin portofoliul masiv se face rapid prin categorii, sau inteligent prin căutare
+                            instantă.</p>
                         <ul class="feature-list">
                             <li>
                                 <div class="feature-icon">🔍</div>
-                                <div><strong>Căutare Globală</strong> — filtrează instant subclasele și produsele introducând un cod de produs sau un keyword.</div>
+                                <div><strong>Căutare Globală</strong> — filtrează instant subclasele și produsele
+                                    introducând un cod de produs sau un keyword.</div>
                             </li>
                             <li>
                                 <div class="feature-icon">🗂️</div>
-                                <div><strong>Subclase cu Urgency Badges</strong> — listele se grupează vizual indicând numărul de articole care necesită acțiune (ex: 🔴 indică articole cu stoc descendent sever).</div>
+                                <div><strong>Subclase cu Urgency Badges</strong> — listele se grupează vizual indicând
+                                    numărul de articole care necesită acțiune (ex: 🔴 indică articole cu stoc descendent
+                                    sever).</div>
                             </li>
                         </ul>
                     </div>
                     <div class="screenshot-frame">
                         <div class="frame-bar">
-                            <div class="frame-dot red"></div><div class="frame-dot yellow"></div><div class="frame-dot green"></div>
+                            <div class="frame-dot red"></div>
+                            <div class="frame-dot yellow"></div>
+                            <div class="frame-dot green"></div>
                             <span class="frame-title">Filtrare și Căutare Globală</span>
                         </div>
-                        <img src="assets/screenshot_12_ob_search_1772541249869.png" class="cursor-zoom" alt="Cautare Globala" loading="lazy">
+                        <img src="assets/screenshot_12_ob_search_1772541249869.png" class="cursor-zoom"
+                            alt="Cautare Globala" loading="lazy">
                     </div>
                 </div>
 
                 <!-- C. Fullscreen și Panou Comanda -->
-                <h3 style="font-size: 1rem; font-weight: 600; margin: 48px 0 16px;">C. Modul Fullscreen și Panoul de Comandă</h3>
+                <h3 style="font-size: 1rem; font-weight: 600; margin: 48px 0 16px;">C. Modul Fullscreen și Panoul de
+                    Comandă</h3>
                 <div class="content-block">
                     <div class="text-content">
                         <p>Spațiul de lucru poate fi extins pentru o vizibilitate maximă asupra deciziilor.</p>
                         <ul class="feature-list">
                             <li>
                                 <div class="feature-icon">⛶</div>
-                                <div><strong>Modul Fullscreen</strong> — ascunde sidebar-ul și extinde tabelele pe toată lățimea ecranului, ideal pentru sesiuni lungi de aprovizionare.</div>
+                                <div><strong>Modul Fullscreen</strong> — ascunde sidebar-ul și extinde tabelele pe toată
+                                    lățimea ecranului, ideal pentru sesiuni lungi de aprovizionare.</div>
                             </li>
                             <li>
                                 <div class="feature-icon">🛒</div>
-                                <div><strong>Panoul Comandă Curentă</strong> — calculează în timp real valoarea totală, cubajul total (m³) și masa (kg) a comenzii, optimizând încărcarea containerelor.</div>
+                                <div><strong>Panoul Comandă Curentă</strong> — calculează în timp real valoarea totală,
+                                    cubajul total (m³) și masa (kg) a comenzii, optimizând încărcarea containerelor.
+                                </div>
                             </li>
                             <li>
                                 <div class="feature-icon">📤</div>
-                                <div><strong>Export Excel</strong> — un singur click pentru a descărca fișierul de comandă structurat perfect pentru expedierea către fabrică.</div>
+                                <div><strong>Export Excel</strong> — un singur click pentru a descărca fișierul de
+                                    comandă structurat perfect pentru expedierea către fabrică.</div>
                             </li>
                         </ul>
                     </div>
                     <div class="screenshot-frame">
                         <div class="frame-bar">
-                            <div class="frame-dot red"></div><div class="frame-dot yellow"></div><div class="frame-dot green"></div>
+                            <div class="frame-dot red"></div>
+                            <div class="frame-dot yellow"></div>
+                            <div class="frame-dot green"></div>
                             <span class="frame-title">Order Builder Fullscreen</span>
                         </div>
-                        <img src="assets/screenshot_13_ob_fullscreen_1772541271399.png" class="cursor-zoom" alt="Order Builder Fullscreen" loading="lazy">
+                        <img src="assets/screenshot_13_ob_fullscreen_1772541271399.png" class="cursor-zoom"
+                            alt="Order Builder Fullscreen" loading="lazy">
+                    </div>
+                </div>
+
+                <!-- D. Prevualizare și Plasare Comandă -->
+                <h3 style="font-size: 1rem; font-weight: 600; margin: 48px 0 16px;">D. Previzualizare, Ajustare și
+                    Plasare Comandă</h3>
+                <div class="content-block reverse">
+                    <div class="text-content">
+                        <p>Fluxul principal de adăugare permite o selecție rapidă și previzualizarea impactului comenzii
+                            curente într-un layout side-by-side.</p>
+                        <ul class="feature-list">
+                            <li>
+                                <div class="feature-icon">✅</div>
+                                <div><strong>Adăugare în Masă</strong> — selectează multiplii candidați de pe stânga și
+                                    adaugă-i simultan prin butonul "Adaugă Selectate în Comandă".</div>
+                            </li>
+                            <li>
+                                <div class="feature-icon">✏️</div>
+                                <div><strong>Ajustare Live a Cantității</strong> — panoul stâng prezintă articolele cu
+                                    sugestia lor calculată, permițând oricând suprascrierea numărului de baxuri ori
+                                    bucăți comandate.</div>
+                            </li>
+                            <li>
+                                <div class="feature-icon">📊</div>
+                                <div><strong>Consolidare TOTAL</strong> — sub comanda curentă ai o raportare strictă
+                                    care totalizează numărul de bucăți separate și impactul financiar exact (RON).</div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="screenshot-frame">
+                        <div class="frame-bar">
+                            <div class="frame-dot red"></div>
+                            <div class="frame-dot yellow"></div>
+                            <div class="frame-dot green"></div>
+                            <span class="frame-title">Selecție Articole și Previzualizare Dată Live</span>
+                        </div>
+                        <img src="assets/screenshot_14_ob_live_preview.png" class="cursor-zoom"
+                            alt="Previzualizare Live Order Builder" loading="lazy">
                     </div>
                 </div>
             </div>
@@ -1063,7 +1136,7 @@
                 // Restore body scrolling
                 document.body.style.overflow = '';
             });
-            
+
             // Allow escape key to close
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape') {
